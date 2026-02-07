@@ -87,7 +87,7 @@ public class TunerConstants {
     private static final boolean kInvertLeftSide = false;
     private static final boolean kInvertRightSide = true;
 
-    private static final int kPigeonId = 12;
+    private static final int kPigeonId = 50; //12
 
     // These are only used for simulation
     private static final MomentOfInertia kSteerInertia = KilogramSquareMeters.of(0.01);
@@ -126,9 +126,9 @@ public class TunerConstants {
 
 
     // Front Left
-    private static final int kFrontLeftDriveMotorId = 40;
-    private static final int kFrontLeftSteerMotorId = 41;
-    private static final int kFrontLeftEncoderId = 5;
+    private static final int kFrontLeftDriveMotorId = 37; //40
+    private static final int kFrontLeftSteerMotorId = 36; //41
+    private static final int kFrontLeftEncoderId = 40; //5
     private static final Angle kFrontLeftEncoderOffset = Rotations.of(-0.318603515625);
     private static final boolean kFrontLeftSteerMotorInverted = true;
     private static final boolean kFrontLeftEncoderInverted = false;
@@ -137,9 +137,9 @@ public class TunerConstants {
     private static final Distance kFrontLeftYPos = Inches.of(9);
 
     // Front Right
-    private static final int kFrontRightDriveMotorId = 38;
-    private static final int kFrontRightSteerMotorId = 39;
-    private static final int kFrontRightEncoderId = 62;
+    private static final int kFrontRightDriveMotorId = 31; //38 
+    private static final int kFrontRightSteerMotorId = 30; //39
+    private static final int kFrontRightEncoderId = 43; //62
     private static final Angle kFrontRightEncoderOffset = Rotations.of(0.48193359375);
     private static final boolean kFrontRightSteerMotorInverted = true;
     private static final boolean kFrontRightEncoderInverted = false;
@@ -148,9 +148,9 @@ public class TunerConstants {
     private static final Distance kFrontRightYPos = Inches.of(-9);
 
     // Back Left
-    private static final int kBackLeftDriveMotorId = 42;
-    private static final int kBackLeftSteerMotorId = 43;
-    private static final int kBackLeftEncoderId = 8;
+    private static final int kBackLeftDriveMotorId = 35; //42
+    private static final int kBackLeftSteerMotorId = 34; //43
+    private static final int kBackLeftEncoderId = 41; //8
     private static final Angle kBackLeftEncoderOffset = Rotations.of(-0.220947265625);
     private static final boolean kBackLeftSteerMotorInverted = true;
     private static final boolean kBackLeftEncoderInverted = false;
@@ -159,9 +159,9 @@ public class TunerConstants {
     private static final Distance kBackLeftYPos = Inches.of(9);
 
     // Back Right
-    private static final int kBackRightDriveMotorId = 44;
-    private static final int kBackRightSteerMotorId = 45;
-    private static final int kBackRightEncoderId = 11;
+    private static final int kBackRightDriveMotorId = 32; //44
+    private static final int kBackRightSteerMotorId = 33; //45
+    private static final int kBackRightEncoderId = 42; //11
     private static final Angle kBackRightEncoderOffset = Rotations.of(0.310546875);
     private static final boolean kBackRightSteerMotorInverted = true;
     private static final boolean kBackRightEncoderInverted = false;

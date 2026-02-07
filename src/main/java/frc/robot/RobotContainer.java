@@ -6,6 +6,7 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -17,12 +18,17 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.ElevatorSubsystem;
+import frc.robot.subsystems.TestingMotorSystem;
+import frc.robot.subsystems.ShooterSubsystem;
 
 
 public class RobotContainer {
@@ -38,17 +44,27 @@ public class RobotContainer {
     private final SwerveRequest.RobotCentric forwardStraight = new SwerveRequest.RobotCentric()
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
+    private final SwerveRequest.FieldCentric slowdrive = new SwerveRequest.FieldCentric();
+
     private final Telemetry logger = new Telemetry(MaxSpeed);
+
+    //subsystems
 
     private final CommandXboxController joystick = new CommandXboxController(0);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+    private final TestingMotorSystem m_testing = new TestingMotorSystem();
+    private final ElevatorSubsystem m_ElevatorSubsystem = new ElevatorSubsystem();
+    public final ShooterSubsystem m_ShooterSubsystem = new ShooterSubsystem();
+
 
 
     /* Path follower */
     private final SendableChooser<Command> autoChooser;
 
     public RobotContainer() {
+        SignalLogger.start();
+        SignalLogger.setPath("/home/lvuser/logs");
         autoChooser = AutoBuilder.buildAutoChooser("Tests");
         SmartDashboard.putData("Auto Mode", autoChooser);
 
@@ -63,12 +79,21 @@ public class RobotContainer {
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
+            //normal speed
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-joystick.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-joystick.getLeftX() * MaxSpeed) // Drive left with negative X (left)
+                drive.withVelocityX(joystick.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
+                    .withVelocityY(joystick.getLeftX() * MaxSpeed) // Drive left with negative X (left)
                     .withRotationalRate(-joystick.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
             )
         );
+        // Slower Drive
+        joystick.rightTrigger().whileTrue( drivetrain.applyRequest(() ->
+        slowdrive.withVelocityX((joystick.getLeftY() * MaxSpeed)/10) // Drive forward with negative Y (forward)
+            .withVelocityY((joystick.getLeftX() * MaxSpeed)/10) // Drive left with negative X (left)
+            .withRotationalRate(-(joystick.getRightX() * MaxSpeed)/10) // Drive counterclockwise with negative X (left)
+        ));
+        // Realign Forward
+        joystick.leftBumper().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
 
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
@@ -77,17 +102,17 @@ public class RobotContainer {
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
 
-        joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        joystick.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
-        ));
+        //joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
+       // joystick.b().whileTrue(drivetrain.applyRequest(() ->
+          //  point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
+       // ));
 
-        joystick.pov(0).whileTrue(drivetrain.applyRequest(() ->
-            forwardStraight.withVelocityX(0.5).withVelocityY(0))
-        );
-        joystick.pov(180).whileTrue(drivetrain.applyRequest(() ->
-            forwardStraight.withVelocityX(-0.5).withVelocityY(0))
-        );
+        // joystick.pov(0).whileTrue(drivetrain.applyRequest(() ->
+        //     forwardStraight.withVelocityX(0.5).withVelocityY(0))
+        // );
+        // joystick.pov(180).whileTrue(drivetrain.applyRequest(() ->
+        //     forwardStraight.withVelocityX(-0.5).withVelocityY(0))
+        // );
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
@@ -95,6 +120,23 @@ public class RobotContainer {
         joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
         joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
         joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+
+
+        //testing the motor speeds
+        joystick.x().whileTrue(new InstantCommand( () -> m_ShooterSubsystem.start())); 
+        joystick.b().whileTrue(new InstantCommand( () -> m_ShooterSubsystem.stop()));
+        joystick.y().onTrue(new InstantCommand( () -> m_ShooterSubsystem.increasetestingspeed()));
+        joystick.a().onTrue(new InstantCommand( () -> m_ShooterSubsystem.decreasetestingspeed()));
+        joystick.rightBumper().onTrue(new InstantCommand( () -> m_ShooterSubsystem.reverse()));
+
+        //turning on signal logger
+        joystick.leftTrigger().onTrue(Commands.runOnce(SignalLogger::start));
+        joystick.rightTrigger().onTrue(Commands.runOnce(SignalLogger::stop));
+
+        //testing elevator 
+        //joystick.pov(0).onTrue(new InstantCommand(() -> m_ElevatorSubsystem.moveUp()),k/j.ml);
+        //joystick.pov(180).onTrue(new InstantCommand(() -> m_ElevatorSubsystem.moveDown()));
+        //joystick.pov(90).onTrue(new InstantCommand(() -> m_ElevatorSubsystem.manualstop()));
 
         // reset the field-centric heading on left bumper press
         joystick.leftBumper().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
